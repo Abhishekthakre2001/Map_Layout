@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Layout Image on Leaflet + OSM</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Initialize map near your location
+        const map = L.map('map').setView([21.0745, 79.2019], 17);
+
+        // Add OpenStreetMap base layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 22
+        }).addTo(map);
+
+        // Polygon boundary (optional, for testing alignment)
+        const layoutCoords = [
+            [21.075043, 79.200635],
+            [21.075100, 79.202160],
+            [21.074469, 79.202187],
+            [21.074298, 79.202595],
+            [21.073988, 79.202509],
+            [21.074083, 79.201988],
+            [21.073943, 79.201677],
+            [21.073798, 79.201554],
+            [21.074033, 79.200883]
+        ];
+        const polygon = L.polygon(layoutCoords, { color: "red", weight: 2, fill: false }).addTo(map);
+
+        // === Overlay Image ===
+        const imageUrl = "https://i.postimg.cc/2jTTkbmQ/Screenshot-2025-09-24-100000-removebg-preview.png";
+
+        // Define SW (bottom-left) and NE (top-right) corners in Lat/Lng
+        const imageBounds = [
+            [21.073798, 79.200635], // Southwest corner
+            [21.075100, 79.202595]  // Northeast corner
+        ];
+
+        // Place image overlay
+        L.imageOverlay(imageUrl, imageBounds, { opacity: 0.7 }).addTo(map);
+
+        // Fit map to image bounds
+        map.fitBounds(imageBounds);
+
+        // Transparent rectangle over image for hover tooltip
+        const rect = L.rectangle(imageBounds, {
+            color: "transparent",
+            weight: 0,
+            fillOpacity: 0
+        }).addTo(map);
+
+        // Marathi tooltip on hover
+        rect.bindTooltip("गाव : पांढरकवडा<br>तालुका : कामठी<br>जिल्हा : नागपूर", {
+            permanent: false,
+            direction: "top"
+        });
+
+    </script>
+</body>
+
+</html>
